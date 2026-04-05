@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List - Task Reminder | Productivity Reimagined</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #27ae60;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --text: #34495e;
+        }
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; color: var(--text); background-color: #fff; }
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 60px 20px; text-align: center; }
+        header h1 { margin: 0; font-size: 2.5em; }
+        header p { font-size: 1.2em; opacity: 0.9; }
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; text-align: center; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin: 40px 0; }
+        .feature-card { padding: 20px; border-radius: 12px; background: #f9f9f9; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .feature-card h3 { color: var(--dark); margin-top: 0; }
+        .btn { display: inline-block; padding: 12px 30px; margin: 10px; border-radius: 30px; text-decoration: none; font-weight: bold; transition: 0.3s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--secondary); transform: translateY(-2px); }
+        .btn-outline { border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        footer { background: var(--dark); color: white; padding: 40px 20px; text-align: center; margin-top: 60px; }
+        .footer-links a { color: #bdc3c7; text-decoration: none; margin: 0 15px; font-size: 0.9em; }
+        .footer-links a:hover { color: white; }
+        .store-badge { height: 40px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Todo List - Task Reminder</h1>
+    <p>The ultimate productivity companion for your task management needs.</p>
+    <a href="#" class="btn btn-primary">Get it on Google Play</a>
+</header>
+
+<div class="container">
+    <h2>Powerful Features</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <h3>Smart Reminders</h3>
+            <p>Never miss a deadline with location-based and time-based notifications.</p>
+        </div>
+        <div class="feature-card">
+            <h3>AI Coach</h3>
+            <p>Personalized productivity tips powered by Google Gemini AI.</p>
+        </div>
+        <div class="feature-card">
+            <h3>Cloud Sync</h3>
+            <p>Seamlessly sync your tasks across all your devices with Pro features.</p>
+        </div>
+    </div>
+    
+    <h2>Download Now</h2>
+    <p>Join thousands of users who have transformed their daily routine.</p>
+    <!-- Placeholder for Play Store Badge -->
+    <a href="#"><img class="store-badge" src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Get it on Google Play"></a>
+</div>
+
+<footer>
+    <p>&copy; 2026 Anh Dai Pro. All rights reserved.</p>
+    <div class="footer-links">
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="mailto:daipham952@gmail.com">Contact Support</a>
+    </div>
+</footer>
+
+</body>
+</html>
