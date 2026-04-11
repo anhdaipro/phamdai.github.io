@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.anhdaipro.todoapp",
+      "sha256_cert_fingerprints": [
+        "F6:75:3F:EA:77:EE:B4:6B:BB:A0:3B:FE:51:66:12:72:C5:29:13:59:8E:14:A8:B8:E1:35:F0:13:0B:EF:F6:AB"
+      ]
+    }
+  }
+]
