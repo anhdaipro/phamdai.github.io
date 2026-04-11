@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting to TodoApp...</title>
+    
+    <!-- Open Graph for social snippets -->
+    <meta property="og:title" content="View Task on TodoApp">
+    <meta property="og:description" content="Click to open this task in the TodoApp or download it from the store.">
+    <meta property="og:type" content="website">
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding: 20px;
+        }
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid #2ecc71;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        h1 { font-size: 1.2rem; margin: 0; font-weight: 600; }
+        p { color: #94a3b8; font-size: 0.9rem; margin-top: 10px; }
+        .btn {
+            margin-top: 30px;
+            padding: 12px 24px;
+            background: #2ecc71;
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            display: none; /* Only show if redirect fails */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loader"></div>
+    <h1>Opening TodoApp...</h1>
+    <p>If you aren't redirected automatically, please click the button below.</p>
+    
+    <a href="#" id="manual-btn" class="btn">Open App Manually</a>
+
+    <script>
+        (function() {
+            // 1. Get Task ID from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id') || sessionStorage.getItem('sharedTaskId');
+            
+            if (!id) {
+                window.location.replace('/');
+                return;
+            }
+
+            const deepLink = `todoapp://share/task/${id}`;
+            const playStoreLink = 'https://play.google.com/store/apps/details?id=com.anhdaipro.todoapp';
+            const appStoreLink = 'https://apps.apple.com/app/com.anhdaipro.todoapp'; // Change to actual ID when ready
+
+            // Detect OS
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+            const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+            const storeLink = isIOS ? appStoreLink : playStoreLink;
+
+            document.getElementById('manual-btn').href = deepLink;
+
+            // 2. Initial Attempt to Jump
+            window.location.href = deepLink;
+
+            // 3. Fallback mechanism
+            // If the app doesn't open within 2.5 seconds, we assume it's not installed
+            const start = Date.now();
+            const timeout = setTimeout(function() {
+                const now = Date.now();
+                // If the user left the browser and came back, or if the page was hidden, 
+                // we don't redirect (because the app probably opened).
+                if (now - start < 3000) {
+                    window.location.replace(storeLink);
+                }
+            }, 2500);
+
+            // Visibility Change listener: If the app opens, the browser goes to background.
+            // We clear the timeout so it doesn't redirect to the store when the user returns.
+            window.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    clearTimeout(timeout);
+                }
+            });
+            window.addEventListener('pagehide', function() {
+                clearTimeout(timeout);
+            });
+            
+            // For older browsers or Zalo internal browser that might block location.href
+            setTimeout(() => {
+                document.getElementById('manual-btn').style.display = 'inline-block';
+            }, 3000);
+        })();
+    </script>
+</body>
+</html>
