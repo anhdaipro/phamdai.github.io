@@ -117,66 +117,84 @@
     </div>
 
     <script>
-        (function () {
+        (function() {
+            // 1. Get Task ID from URL (Check both query param and path)
             const urlParams = new URLSearchParams(window.location.search);
-            const id = urlParams.get('id');
+            let id = urlParams.get('id');
+            
+            if (!id) {
+                // Fallback: Check path /share/task/ID
+                const pathParts = window.location.pathname.split('/');
+                const lastPart = pathParts[pathParts.length - 1];
+                if (lastPart && lastPart !== 'task' && lastPart !== 'share' && lastPart !== 'index.html') {
+                    id = lastPart;
+                }
+            }
+            
+            if (!id) {
+                console.error("Task ID not found");
+                document.getElementById('status-desc').innerText = "Không tìm thấy mã công việc. Vui lòng kiểm tra lại link.";
+                return;
+            }
 
-            if (!id) return;
-
-            const deepLink = `todoapp://share/task/${id}`;
             const playStoreLink = 'https://play.google.com/store/apps/details?id=com.anhdaipro.todoapp';
             const appStoreLink = 'https://apps.apple.com/app/com.anhdaipro.todoapp';
 
             const userAgent = navigator.userAgent || navigator.vendor || window.opera;
             const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+            const isAndroid = /android/i.test(userAgent);
             const storeLink = isIOS ? appStoreLink : playStoreLink;
+
+            // Deep Link logic
+            const customScheme = `todoapp://share/task/${id}`;
+            
+            // For Android, Intent URI is much more reliable in Chrome/Zalo/FB
+            const androidIntent = `intent://share/task/${id}#Intent;scheme=todoapp;package=com.anhdaipro.todoapp;S.browser_fallback_url=${encodeURIComponent(storeLink)};end`;
+            
+            const deepLink = isAndroid ? androidIntent : customScheme;
 
             const isFB = userAgent.indexOf("FBAN") > -1 || userAgent.indexOf("FBAV") > -1;
             const isZalo = userAgent.indexOf("Zalo") > -1;
-
+            
             const btn = document.getElementById('manual-btn');
             btn.href = deepLink;
 
             if (isZalo) {
                 document.getElementById('zalo-hint').style.display = 'block';
-                document.getElementById('status-title').innerText = 'Bạn đang dùng Zalo';
+                document.getElementById('status-title').innerText = 'Trình duyệt Zalo đang mở';
             } else if (isFB) {
-                document.getElementById('status-title').innerText = 'Bạn đang dùng Facebook';
+                document.getElementById('status-title').innerText = 'Trình duyệt Facebook đang mở';
             }
 
-            // Attempt auto-redirect if NOT in restricted browser
+            // Attempt auto-redirect
             if (!isFB && !isZalo) {
                 window.location.href = deepLink;
             }
 
-            // Fallback to store if app doesn't open
+            // Fallback timeout
             const start = Date.now();
-            const timeout = setTimeout(function () {
+            const timeout = setTimeout(function() {
                 if (Date.now() - start < 3500) {
-                    // Possible failed redirect or app not installed
-                    // We don't auto-redirect to store if in Zalo/FB to avoid double jumping
                     if (!isZalo && !isFB) {
                         window.location.replace(storeLink);
                     }
                 }
             }, 3000);
 
-            window.addEventListener('visibilitychange', function () {
+            window.addEventListener('visibilitychange', function() {
                 if (document.hidden) clearTimeout(timeout);
             });
 
-            btn.addEventListener('click', function () {
-                // If they click, we clear the auto-timeout and try to jump
+            btn.addEventListener('click', function() {
                 clearTimeout(timeout);
+                // Try opening again
+                window.location.href = deepLink;
 
-                // Analytics or delay can be added here
                 setTimeout(() => {
-                    // Prepare fallback for next click
-                    btn.innerText = 'Tải Ứng Dụng';
+                    btn.innerText = 'Tải Ứng Dụng (Nếu chưa có)';
                     btn.href = storeLink;
-                    btn.style.background = '#10b981'; // Green
-                    btn.style.boxShadow = '0 4px 20px rgba(16, 185, 129, 0.4)';
-                }, 1500);
+                    btn.style.background = '#10b981';
+                }, 2000);
             });
         })();
     </script>
