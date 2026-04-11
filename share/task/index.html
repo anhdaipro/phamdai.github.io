@@ -1,14 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Redirecting to TodoApp...</title>
-    
-    <!-- Open Graph for social snippets -->
+
+    <!-- Open Graph for social snippets (Facebook, Zalo, etc.) -->
     <meta property="og:title" content="View Task on TodoApp">
     <meta property="og:description" content="Click to open this task in the TodoApp or download it from the store.">
     <meta property="og:type" content="website">
+    <meta property="og:image" content="https://todoweb-wine.vercel.app/icon.png">
+
+    <!-- Facebook App Links -->
+    <meta property="al:android:url" content="todoapp://share/task/">
+    <meta property="al:android:package" content="com.anhdaipro.todoapp">
+    <meta property="al:android:app_name" content="TodoApp">
+    <meta property="al:ios:url" content="todoapp://share/task/">
+    <meta property="al:ios:app_store_id" content="PZV5YS9B34">
+    <meta property="al:ios:app_name" content="TodoApp">
+    <meta property="al:web:should_fallback" content="false">
 
     <style>
         body {
@@ -24,91 +35,151 @@
             text-align: center;
             padding: 20px;
         }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+        }
+
         .loader {
-            width: 40px;
-            height: 40px;
-            border: 3px solid rgba(255,255,255,0.1);
-            border-top: 3px solid #2ecc71;
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #3b82f6;
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin-bottom: 20px;
+            margin: 0 auto 24px;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        h1 { font-size: 1.2rem; margin: 0; font-weight: 600; }
-        p { color: #94a3b8; font-size: 0.9rem; margin-top: 10px; }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin: 0;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+
+        p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
         .btn {
-            margin-top: 30px;
-            padding: 12px 24px;
-            background: #2ecc71;
+            display: block;
+            padding: 16px 32px;
+            background: #3b82f6;
             color: white;
             text-decoration: none;
-            border-radius: 12px;
+            border-radius: 14px;
             font-weight: 700;
-            display: none; /* Only show if redirect fails */
+            font-size: 1rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .hint {
+            margin-top: 24px;
+            font-size: 0.8rem;
+            color: #64748b;
+            display: none;
         }
     </style>
 </head>
+
 <body>
 
-    <div class="loader"></div>
-    <h1>Opening TodoApp...</h1>
-    <p>If you aren't redirected automatically, please click the button below.</p>
-    
-    <a href="#" id="manual-btn" class="btn">Open App Manually</a>
+    <div class="container">
+        <div class="loader"></div>
+        <h1 id="status-title">Đang mở TodoApp...</h1>
+        <p id="status-desc">Nếu ứng dụng không tự động mở, vui lòng nhấn nút bên dưới.</p>
+
+        <a href="#" id="manual-btn" class="btn">Mở Ứng Dụng Ngay</a>
+
+        <p id="zalo-hint" class="hint">
+            Nếu không mở được, hãy nhấn vào dấu <b>...</b> ở góc trên và chọn <b>Mở bằng trình duyệt</b>.
+        </p>
+    </div>
 
     <script>
-        (function() {
-            // 1. Get Task ID from URL
+        (function () {
             const urlParams = new URLSearchParams(window.location.search);
-            const id = urlParams.get('id') || sessionStorage.getItem('sharedTaskId');
-            
-            if (!id) {
-                window.location.replace('/');
-                return;
-            }
+            const id = urlParams.get('id');
+
+            if (!id) return;
 
             const deepLink = `todoapp://share/task/${id}`;
             const playStoreLink = 'https://play.google.com/store/apps/details?id=com.anhdaipro.todoapp';
-            const appStoreLink = 'https://apps.apple.com/app/com.anhdaipro.todoapp'; // Change to actual ID when ready
+            const appStoreLink = 'https://apps.apple.com/app/com.anhdaipro.todoapp';
 
-            // Detect OS
             const userAgent = navigator.userAgent || navigator.vendor || window.opera;
             const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
             const storeLink = isIOS ? appStoreLink : playStoreLink;
 
-            document.getElementById('manual-btn').href = deepLink;
+            const isFB = userAgent.indexOf("FBAN") > -1 || userAgent.indexOf("FBAV") > -1;
+            const isZalo = userAgent.indexOf("Zalo") > -1;
 
-            // 2. Initial Attempt to Jump
-            window.location.href = deepLink;
+            const btn = document.getElementById('manual-btn');
+            btn.href = deepLink;
 
-            // 3. Fallback mechanism
-            // If the app doesn't open within 2.5 seconds, we assume it's not installed
+            if (isZalo) {
+                document.getElementById('zalo-hint').style.display = 'block';
+                document.getElementById('status-title').innerText = 'Bạn đang dùng Zalo';
+            } else if (isFB) {
+                document.getElementById('status-title').innerText = 'Bạn đang dùng Facebook';
+            }
+
+            // Attempt auto-redirect if NOT in restricted browser
+            if (!isFB && !isZalo) {
+                window.location.href = deepLink;
+            }
+
+            // Fallback to store if app doesn't open
             const start = Date.now();
-            const timeout = setTimeout(function() {
-                const now = Date.now();
-                // If the user left the browser and came back, or if the page was hidden, 
-                // we don't redirect (because the app probably opened).
-                if (now - start < 3000) {
-                    window.location.replace(storeLink);
+            const timeout = setTimeout(function () {
+                if (Date.now() - start < 3500) {
+                    // Possible failed redirect or app not installed
+                    // We don't auto-redirect to store if in Zalo/FB to avoid double jumping
+                    if (!isZalo && !isFB) {
+                        window.location.replace(storeLink);
+                    }
                 }
-            }, 2500);
-
-            // Visibility Change listener: If the app opens, the browser goes to background.
-            // We clear the timeout so it doesn't redirect to the store when the user returns.
-            window.addEventListener('visibilitychange', function() {
-                if (document.hidden) {
-                    clearTimeout(timeout);
-                }
-            });
-            window.addEventListener('pagehide', function() {
-                clearTimeout(timeout);
-            });
-            
-            // For older browsers or Zalo internal browser that might block location.href
-            setTimeout(() => {
-                document.getElementById('manual-btn').style.display = 'inline-block';
             }, 3000);
+
+            window.addEventListener('visibilitychange', function () {
+                if (document.hidden) clearTimeout(timeout);
+            });
+
+            btn.addEventListener('click', function () {
+                // If they click, we clear the auto-timeout and try to jump
+                clearTimeout(timeout);
+
+                // Analytics or delay can be added here
+                setTimeout(() => {
+                    // Prepare fallback for next click
+                    btn.innerText = 'Tải Ứng Dụng';
+                    btn.href = storeLink;
+                    btn.style.background = '#10b981'; // Green
+                    btn.style.boxShadow = '0 4px 20px rgba(16, 185, 129, 0.4)';
+                }, 1500);
+            });
         })();
     </script>
 </body>
+
 </html>
